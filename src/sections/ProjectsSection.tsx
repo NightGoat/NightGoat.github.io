@@ -7,7 +7,8 @@ export function ProjectsSection() {
 
   return (
     <section id="projects" className="mt-24">
-      <h2 className="text-3xl font-bold mb-12">{t("projects.title")}</h2>
+      <h2 className="text-3xl font-bold mb-4">{t("projects.title")}</h2>
+      <p className="text-white/60 max-w-3xl mb-12">{t("projects.intro")}</p>
 
       <div className="grid md:grid-cols-2 gap-8">
         {projects.map((project, index) => (
@@ -19,25 +20,30 @@ export function ProjectsSection() {
             transition={{ duration: 0.4, delay: index * 0.1 }}
             className="rounded-xl border border-white/10 p-6 space-y-4"
           >
-            <div className="flex justify-between items-baseline">
+            <div className="space-y-2">
               <h3 className="text-xl font-semibold">{t(project.titleKey)}</h3>
-              <span className="text-sm text-white/50">{project.period}</span>
+              <p className="text-sm text-white/50">{t(project.categoryKey)}</p>
             </div>
 
             <div className="space-y-3 text-sm">
               <p>
-                <span className="font-semibold text-white">Problem:</span>{" "}
+                <span className="font-semibold text-white">{t("projects.problem")}</span>{" "}
                 {t(project.problemKey)}
               </p>
               <p>
-                <span className="font-semibold text-white">Action:</span>{" "}
+                <span className="font-semibold text-white">{t("projects.action")}</span>{" "}
                 {t(project.actionKey)}
               </p>
               <p>
-                <span className="font-semibold text-white">Result:</span>{" "}
+                <span className="font-semibold text-white">{t("projects.result")}</span>{" "}
                 {t(project.resultKey)}
               </p>
             </div>
+            {project.url && project.linkKey && (
+              <a href={project.url} className="inline-block text-sm text-accent underline underline-offset-4">
+                {t(project.linkKey)} →
+              </a>
+            )}
           </motion.div>
         ))}
       </div>

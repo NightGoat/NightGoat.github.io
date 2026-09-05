@@ -21,3 +21,9 @@ i18n.use(initReactI18next).init({
 });
 
 export default i18n;
+
+const updateDocumentLanguage = (language: string) => {
+  document.documentElement.lang = language;
+};
+updateDocumentLanguage(i18n.resolvedLanguage ?? "en");
+i18n.on("languageChanged", updateDocumentLanguage);

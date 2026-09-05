@@ -12,10 +12,10 @@ export function Layout({ children }: Props) {
 
   const navItems = [
     { href: "#experience", label: t("nav.experience") },
+    { href: "#projects", label: t("nav.projects") },
     { href: "#skills", label: t("nav.skills") },
-    { href: "#projects", label: "Projects" },
     { href: "#contact", label: t("nav.contact") },
-    { href: "#about", label: "About" },
+    { href: "#about", label: t("nav.about") },
   ];
 
   const closeMenu = () => setIsMenuOpen(false);
@@ -40,7 +40,7 @@ export function Layout({ children }: Props) {
             <button
               type="button"
               className="sm:hidden inline-flex items-center justify-center rounded border border-white/20 p-2 text-white/70 hover:text-white"
-              aria-label="Toggle navigation"
+              aria-label={t("nav.toggle")}
               aria-expanded={isMenuOpen}
               onClick={() => setIsMenuOpen((open) => !open)}
             >

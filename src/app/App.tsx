@@ -5,6 +5,7 @@ import { ExperienceSection } from "../sections/ExperienceSection";
 import { SkillsSection } from "../sections/SkillsSection";
 import { ProjectsSection } from "../sections/ProjectsSection";
 import { ContactSection } from "../sections/ContactSection";
+import { EducationSection } from "../sections/EducationSection";
 import { AboutSection } from "../sections/AboutSection";
 import { LinguaCatPage } from "../pages/LinguaCatPage";
 import { LinguaCatEmailConfirmedPage } from "../pages/LinguaCatEmailConfirmedPage";
@@ -31,12 +32,14 @@ export function App() {
       >
         <h1 className="text-5xl font-bold">{t("hero.name")}</h1>
         <p className="text-xl text-white/80">{t("hero.title")}</p>
-        <p className="text-white/60 max-w-xl">{t("hero.subtitle")}</p>
+        <p className="text-sm text-white/50">{t("hero.location")}</p>
+        <p className="text-white/60 max-w-3xl">{t("hero.subtitle")}</p>
       </motion.section>
 
       <ExperienceSection />
-      <SkillsSection />
       <ProjectsSection />
+      <SkillsSection />
+      <EducationSection />
       <ContactSection />
       <AboutSection />
     </Layout>

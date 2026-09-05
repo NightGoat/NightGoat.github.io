@@ -16,7 +16,7 @@ export function ExperienceSection() {
       <div className="space-y-12">
         {experience.map((item, index) => (
           <motion.div
-            key={item.company}
+            key={item.roleKey}
             initial={{ opacity: 0, x: -20 }}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
@@ -24,7 +24,7 @@ export function ExperienceSection() {
             className="grid grid-cols-1 sm:grid-cols-[4.5rem_1.5rem_1fr] gap-x-6 gap-y-2 items-start"
           >
             <div className="text-lg text-white/60 font-semibold tracking-wide tabular-nums sm:text-right sm:pr-2">
-              {getStartYear(item.period)}
+              {getStartYear(t(item.periodKey))}
             </div>
 
             <div className="hidden sm:flex flex-col items-center self-stretch pt-1">
@@ -42,7 +42,7 @@ export function ExperienceSection() {
                 <span className="text-white/50">@ {item.company}</span>
               </div>
 
-              <div className="text-sm text-white/50">{item.period}</div>
+              <div className="text-sm text-white/50">{t(item.periodKey)}</div>
 
               <ul className="list-disc list-inside text-white/70 space-y-1">
                 {item.descriptionKeys.map((key) => (
