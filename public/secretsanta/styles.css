@@ -114,6 +114,8 @@ h3 { font-size: 1.15rem; }
 .is-ready { color: #1c593b; }
 .room-actions, .partner-options { margin-top: 1rem; }
 .partner-options { display: grid; gap: .35rem; }
+.preferences { display: grid; gap: 1rem; min-width: 0; }
+.host-partner-options { max-height: 45vh; overflow-y: auto; }
 .partner-option { display: flex; gap: .55rem; align-items: center; min-height: 2.6rem; padding: .35rem .55rem; border: 1px solid var(--rule); border-radius: .35rem; cursor: pointer; }
 .partner-option:hover { background: var(--hint); }
 .partner-option input { accent-color: var(--forest); width: 1.08rem; height: 1.08rem; flex: none; }
@@ -130,7 +132,7 @@ dialog::backdrop { background: #14291d80; }
 .dialog-header { display: flex; gap: .5rem; align-items: start; justify-content: space-between; margin-bottom: 1.15rem; }
 .close-button { flex: none; border: 0; background: transparent; color: var(--forest); padding: 0 .4rem; font-size: 1.55rem; line-height: 1.1; }
 .field { display: grid; gap: .3rem; margin-block: .85rem; font-size: .92rem; font-weight: 650; }
-.field input, .copy-field { width: 100%; padding: .65rem .75rem; background: white; border: 1px solid #aeb9aa; border-radius: .4rem; color: var(--ink); font-size: 1rem; font-weight: 400; }
+.field input, .field select, .copy-field { width: 100%; padding: .65rem .75rem; background: white; border: 1px solid #aeb9aa; border-radius: .4rem; color: var(--ink); font: inherit; font-size: 1rem; font-weight: 400; }
 .copy-field { margin-bottom: .6rem; font-family: ui-monospace, monospace; font-size: .85rem; }
 .dialog-actions { justify-content: end; margin-top: 1.2rem; }
 #dialog-error { margin: .9rem 0 0; }

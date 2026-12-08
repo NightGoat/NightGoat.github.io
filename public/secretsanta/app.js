@@ -323,7 +323,7 @@ async function act(action, data = {}, report = '') {
   const { room, token } = current;
   const at = navigation;
   const focusId = document.activeElement?.id;
-  const controls = [...roomPanel.querySelectorAll('button:enabled, input:enabled')];
+  const controls = [...roomPanel.querySelectorAll('button:enabled, input:enabled, select:enabled')];
   pending = true;
   roomPanel.setAttribute('aria-busy', 'true');
   for (const control of controls) control.disabled = true;
@@ -429,9 +429,16 @@ function participantList(room) {
   return list;
 }
 
+function choiceName(room, member) {
+  const duplicateNames = room.members.filter(({ name }) => name === member.name).length > 1;
+  return duplicateNames ? member.name + ' · ' + member.id.slice(0, 4) : member.name;
+}
+
 function partnerPanel(room) {
   const others = room.members.filter(({ id }) => id !== room.me.id);
-  const options = others.map(({ id, name }) => {
+  const options = others.map((member) => {
+    const { id } = member;
+    const hostExcluded = room.me.hostExclusions?.includes(id);
     const input = element('input', { id: 'partner-' + id, type: 'checkbox', checked: room.me.exclusions.includes(id) });
     input.addEventListener('change', async () => {
       if (pending) {
@@ -445,14 +452,65 @@ function partnerPanel(room) {
         input.checked = current?.room.me.exclusions.includes(id) || false;
       }
     });
-    return element('label', { class: 'partner-option' }, input, element('span', {}, name));
+    return element('label', { class: 'partner-option' }, input, element('span', {}, choiceName(room, member)),
+      ...(hostExcluded ? [element('span', { class: 'tag' }, 'Excluded by host')] : []));
   });
   return element('section', { class: 'card', 'aria-labelledby': 'partner-heading' },
     element('h2', { id: 'partner-heading' }, 'Partner exclusions'),
     element('p', {}, 'Select anyone you shouldn’t give a gift to or receive a gift from, such as your partner. If you select Alex, you won’t draw Alex, and Alex won’t draw you. Only one of you needs to make the selection.'),
-    element('p', {}, 'Choose several people or leave the list empty. You can make changes until the draw starts.'),
+    element('p', {}, 'Choose any number of people. The host can see your choices and add exclusions. You can edit your own choices until the draw starts.'),
     ...(options.length ? [element('div', { class: 'partner-options' }, options)] : [element('p', { class: 'muted' }, 'Partner options appear when someone else joins.')])
   );
+}
+
+function previousRecipientPanel(room) {
+  const others = room.members.filter(({ id }) => id !== room.me.id);
+  const previous = room.me.previousRecipientId ?? '';
+  const select = element('select', { id: 'previous-recipient', disabled: !others.length },
+    element('option', { value: '' }, 'None or not in this room'),
+    others.map((person) => element('option', { value: person.id, selected: person.id === previous }, choiceName(room, person)))
+  );
+  select.addEventListener('change', async () => {
+    if (!(await act('previous-recipient', { id: select.value || null }, 'Last year’s recipient was saved.'))) {
+      select.value = current?.room.me.previousRecipientId ?? '';
+    }
+  });
+  return element('section', { class: 'card', 'aria-labelledby': 'previous-recipient-heading' },
+    element('h2', { id: 'previous-recipient-heading' }, 'Last year’s gift'),
+    element('p', {}, 'Choose who you gave a gift to last year. You won’t draw that person again this year. They can still draw you unless you’re partners.'),
+    element('div', { class: 'field' }, element('label', { for: 'previous-recipient' }, 'Last year’s recipient'), select)
+  );
+}
+
+function editHostPartners(room, member) {
+  const others = room.members.filter(({ id }) => id !== member.id);
+  const original = new Set(member.hostExclusions);
+  const options = others.map((person) => element('label', { class: 'partner-option' },
+    element('input', { name: 'host-partner-' + person.id, type: 'checkbox', checked: original.has(person.id) }),
+    element('span', {}, choiceName(room, person))
+  ));
+  openDialog({
+    title: 'Manage partners for ' + member.name,
+    content: [
+      element('p', {}, 'These exclusions apply in both directions. Changing an exclusion marks both people as not ready.'),
+      element('div', { class: 'partner-options host-partner-options' }, options)
+    ],
+    label: 'Save host exclusions',
+    onSubmit: async (details) => {
+      if (current.room.round !== room.round) throw new Error('The round changed. Close this dialog and review the room.');
+      const add = [];
+      const remove = [];
+      for (const { id } of others) {
+        const checked = Object.hasOwn(details, 'host-partner-' + id);
+        if (checked && !original.has(id)) add.push(id);
+        if (!checked && original.has(id)) remove.push(id);
+      }
+      if ((!add.length && !remove.length) || await act('host-exclusions', { id: member.id, add, remove }, 'Host exclusions were saved.')) {
+        dialog.close();
+        document.getElementById('host-partners-' + member.id)?.focus();
+      }
+    }
+  });
 }
 
 function invitePanel(room) {
@@ -480,22 +538,35 @@ function managePanel(room) {
         'Regenerate code', 'invite', {}, 'primary', 'A new invite code is ready.')),
       resetAll
     ));
-    const participants = room.members.filter(({ id }) => id !== room.me.id);
-    if (participants.length) {
-      controls.push(element('ul', { class: 'manage-list' }, participants.map((member) => element('li', {},
-        element('div', {}, element('strong', {}, member.name), element('small', {}, 'Joined ' +
-          new Date(member.joinedAt).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'medium' }) + ' · ' + member.id.slice(0, 4))),
-        element('div', { class: 'manage-buttons' },
-          button('Reset readiness', () => act('reset-readiness', { id: member.id }, 'Readiness was reset.')),
-          button('Remove participant', () => confirmAction('Remove ' + member.name + '?',
-            'This entry, its access, and any partner selections involving it will be removed.',
-            'Remove participant', 'remove', { id: member.id }, 'danger', 'The participant was removed.'), 'outline-danger')
-        )
-      ))));
-    }
   } else {
-    controls.push(element('p', {}, 'Reset the draw to change the participant list or partner exclusions.'));
+    controls.push(element('p', {}, 'The draw is complete. These selections are locked for this round.'));
   }
+
+  const listedNames = (ids) => room.members.filter(({ id }) => ids?.includes(id))
+    .map((person) => choiceName(room, person)).join(', ') || 'None';
+  controls.push(element('ul', { class: 'manage-list' }, room.members.map((member) => {
+    const buttons = [];
+    if (waiting && room.members.length > 1) {
+      buttons.push(button('Manage partners', () => editHostPartners(room, member), 'secondary', 'host-partners-' + member.id));
+    }
+    if (waiting && !member.host) {
+      buttons.push(
+        button(member.ready ? 'Mark not ready' : 'Mark ready', () => act('host-ready',
+          { id: member.id, ready: !member.ready }, member.name + (member.ready ? ' is not ready.' : ' is ready.')),
+        'secondary', 'host-ready-' + member.id),
+        button('Remove participant', () => confirmAction('Remove ' + member.name + '?',
+          'This entry, its access, and selections involving it will be removed.',
+          'Remove participant', 'remove', { id: member.id }, 'danger', 'The participant was removed.'), 'outline-danger')
+      );
+    }
+    return element('li', {},
+      element('div', {}, element('strong', {}, member.name + (member.host ? ' (host)' : '')),
+        element('small', {}, 'Joined ' + new Date(member.joinedAt).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'medium' }) + ' · ' + member.id.slice(0, 4)),
+        element('small', {}, 'Selected by this participant: ' + listedNames(member.exclusions)),
+        element('small', {}, 'Excluded by the host: ' + listedNames(member.hostExclusions))),
+      ...(buttons.length ? [element('div', { class: 'manage-buttons' }, buttons)] : [])
+    );
+  })));
 
   const destructive = [];
   if (!waiting) destructive.push(button('Reset draw', () => confirmAction('Reset this draw?',
@@ -552,7 +623,8 @@ function renderRoom() {
       ...(mainActions.length ? [element('div', { class: 'room-actions' }, mainActions)] : []),
       ...(waiting && room.me.host && room.members.length < 3 ? [element('p', { class: 'muted' }, 'Invite at least three people in total, including yourself, to start the draw.')] : [])
     ),
-    waiting ? partnerPanel(room) : element('section', { class: 'card' }, element('h2', {}, 'Your wishlist'),
+    waiting ? element('div', { class: 'preferences' }, partnerPanel(room), previousRecipientPanel(room)) :
+      element('section', { class: 'card' }, element('h2', {}, 'Your wishlist'),
       element('p', {}, 'You can still update the wishlist your Secret Santa sees.'),
       button('Edit wishlist', () => editProfile(room), 'secondary', 'edit-wishlist'))
   ));
