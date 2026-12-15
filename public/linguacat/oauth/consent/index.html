@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta name="supabase-url" content="https://tpomehbojydjzhtrogcc.supabase.co">
+  <meta name="supabase-publishable-key" content="sb_publishable_1XF6SRnRtYkcv4ygGkQugQ_YFiZi7sd">
+  <meta name="linguacat-oauth-client" content="">
+  <title>LinguaCat · Проверка правок</title>
+  <style>
+    :root { color-scheme: light; color: #242927; background: #f5f7f5; font: 16px/1.5 system-ui, sans-serif; }
+    body { margin: 0; }
+    main { max-width: 56rem; margin: auto; padding: 2rem 1rem 4rem; }
+    h1 { margin: 0 0 1rem; font-size: 1.65rem; }
+    form, #consent, #review { background: white; border: 1px solid #d5ded8; border-radius: 1rem; padding: 1rem; }
+    label { display: block; margin-bottom: .75rem; }
+    input { display: block; width: min(100%, 22rem); box-sizing: border-box; margin-top: .25rem; }
+    input, button { font: inherit; border: 1px solid #74847b; border-radius: .55rem; padding: .5rem .75rem; }
+    button { cursor: pointer; margin: .25rem .25rem .25rem 0; background: white; color: #24352b; }
+    button.primary { background: #24533d; color: white; border-color: #24533d; }
+    button:disabled { cursor: default; opacity: .6; }
+    button:focus-visible, input:focus-visible { outline: 3px solid #296d52; outline-offset: 3px; }
+    article { border-top: 1px solid #d5ded8; padding-top: .5rem; overflow-wrap: anywhere; }
+    h2 { font-size: 1.1rem; }
+    dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr)); gap: .75rem; }
+    dt { font-weight: 650; }
+    dd { margin: 0; }
+    ul { padding-left: 1.35rem; margin: .25rem 0; }
+  </style>
+  <script type="module" src="./review.js"></script>
+</head>
+<body>
+  <main>
+    <h1 id="heading">LinguaCat</h1>
+    <p id="status" role="status" aria-live="polite"></p>
+    <form id="login" hidden>
+      <label>Email <input name="email" type="email" autocomplete="username" required></label>
+      <label>Пароль LinguaCat <input name="password" type="password" autocomplete="current-password" required></label>
+      <button class="primary">Войти</button>
+    </form>
+    <section id="consent" aria-label="Доступ ChatGPT" hidden>
+      <p>ChatGPT сможет читать твои карточки и готовить черновики правок словаря. Правки сохраняются после подтверждения на этой странице.</p>
+      <p id="scopes"></p>
+      <button id="approve" class="primary">Разрешить доступ</button>
+      <button id="deny">Отклонить</button>
+    </section>
+    <section id="review" aria-label="Пакет правок" hidden>
+      <p id="summary"></p>
+      <div id="changes"></div>
+      <nav aria-label="Страницы правок">
+        <button id="previous">Предыдущая</button>
+        <button id="next">Следующая</button>
+      </nav>
+      <button id="apply" class="primary" hidden>Подтвердить и сохранить весь пакет</button>
+      <button id="rollback" hidden>Восстановить снимок всего пакета</button>
+    </section>
+  </main>
+</body>
+</html>
